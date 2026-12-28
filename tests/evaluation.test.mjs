@@ -26,3 +26,13 @@ test('full replay is balanced, isolated and paired',()=>{
     assert.ok(r.byChannel.every(b=>b.total===16))
   }
 })
+test('committed benchmark preserves review budget and correlated slice',()=>{
+  const r=JSON.parse(readFileSync('evidence/benchmark.json','utf8'))
+  assert.deepEqual(r.correlated.map(j=>r.names[j]),['GTEP','TEY','CDP'])
+  for(const x of r.results){
+    assert.equal(x.budget.count,146)
+    assert.ok(x.budget.top1<=x.budget.hits && x.budget.hits<=146)
+    for(const key of ['hits','top1','top3','total'])
+      assert.equal(x.highCorrelation[key],r.correlated.reduce((s,j)=>s+x.byChannel[j][key],0))
+  }
+})

@@ -107,6 +107,9 @@ export function run(d) {
     return {r,level:Math.max(...r.map(Math.abs))}
   }))
   const limits=calibrate(d,native)
+  // Descriptive slice defined entirely by training data.
+  const correlated=model.correlation.flatMap((row,j)=>row.some((v,k)=>j!==k&&Math.abs(v)>=.95)?[j]:[])
+  const subset=events.filter(e=>correlated.includes(e.j))
   const results=[...methods,'Tail-scaled AR'].map((name,k)=>{
     const base=native[k], challenge=altered[k],limit=limits[k]
     const observed=base.slice(d.testStart).filter(Boolean)
@@ -114,10 +117,10 @@ export function run(d) {
     const group=es=>measure(es,base,challenge,limit)
     return {name,limit,points:observed.length,alerts,
       incidents:incidents(base,limit,d.testStart).length,
-      all:group(events),budget:budget(events,challenge,d.testStart),byShape:shapes.map(s=>group(events.filter(e=>e.kind===s))),
+      all:group(events),highCorrelation:group(subset),budget:budget(events,challenge,d.testStart),byShape:shapes.map(s=>group(events.filter(e=>e.kind===s))),
       byChannel:d.names.map((_,j)=>group(events.filter(e=>e.j===j)))}
   })
-  const report={schema:'relay/1',names:d.names,lags,ridge:.002,quantile:.99,
+  const report={schema:'relay/1',names:d.names,correlated,lags,ridge:.002,quantile:.99,
     fit:[d.ids[0],d.ids[d.fitEnd-1]],calibration:[d.ids[d.fitEnd],d.ids[d.testStart-1]],
     test:[d.ids[d.testStart],d.ids.at(-1)],fitWindows:model.count,
     calibrationWindows:native[0].slice(d.fitEnd,d.testStart).filter(Boolean).length,

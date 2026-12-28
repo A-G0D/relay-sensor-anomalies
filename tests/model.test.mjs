@@ -24,3 +24,18 @@ test('test edits cannot change fit, threshold or earlier scores',()=>{
   assert.ok(Math.abs(e.residual/e.sigma-after[0][810].r[0])<1e-9)
   assert.equal(e.parts[0].terms[0],0)
 })
+test('current target cannot enter its own reconstruction',()=>{
+  const d=parseCSV(csv),m=train(d)
+  const before=explain(m,d.rows,850,2)
+  d.rows[850][2]+=10
+  const after=explain(m,d.rows,850,2)
+  assert.equal(before.expected,after.expected)
+  assert.ok(Math.abs(after.residual-before.residual-10)<1e-10)
+  assert.ok(m.correlation[0][2]>.999)
+})
+test('perfectly collinear peers remain finite, calendar rollover is rejected',()=>{
+  const d=parseCSV(csv)
+  d.rows.forEach(r=>r[2]=r[0])
+  assert.ok(score(d,train(d))[0].filter(Boolean).every(x=>Number.isFinite(x.level)))
+  assert.throws(()=>parseCSV(csv.replace('sample','time').replace('\n0,','\n2021-02-29T00:00:00Z,')),/Line 2/)
+})

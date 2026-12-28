@@ -250,8 +250,8 @@ function updateTrace(){
   $('parts').innerHTML=v.parts.map(({lag,delta,terms})=>`<details><summary>${lag?'Lag '+lag+' · '+d.ids[index-lag]:'Current peers'} &nbsp; ${signed(delta)}</summary>
     ${rank(terms).filter(({j})=>lag||j!==ch).map(({j})=>`<p class="row"><span>${esc(d.names[j])}</span><span class="num">${signed(terms[j])}</span></p>`).join('')}</details>`).join('')
   const peers=rank(model.correlation[ch]).filter(p=>p.j!==ch).slice(0,3)
-  $('comparison').innerHTML=\`<h2>Closest training relationships</h2><p class="note">Pearson correlation with \${esc(d.names[ch])}, ranked by absolute value across the fit split. Compare current residuals to see whether close peers also look unusual. Select a peer to inspect its trace.</p>
-  <div class="peergrid">\${peers.map(({j})=>\`<button data-peer="\${j}">\${esc(d.names[j])} &nbsp; r = \${signed(model.correlation[ch][j])}<small>Residual \${signed(x.r[j])} SD</small></button>\`).join('')}</div>\`
+  $('comparison').innerHTML=`<h2>Closest training relationships</h2><p class="note">Pearson correlation with ${esc(d.names[ch])}, ranked by absolute value across the fit split. Compare current residuals to see whether close peers also look unusual. Select a peer to inspect its trace.</p>
+  <div class="peergrid">${peers.map(({j})=>`<button data-peer="${j}">${esc(d.names[j])} &nbsp; r = ${signed(model.correlation[ch][j])}<small>Residual ${signed(x.r[j])} SD</small></button>`).join('')}</div>`
   $('comparison').onclick=ev=>{
     const button=ev.target.closest('button')
     if(button){ch=+button.dataset.peer;updateTrace();$('focus').scrollIntoView({block:'start'})}
@@ -338,6 +338,11 @@ function renderEvaluation(){
     <details><summary>Detector definitions and replay design</summary>
     <p>Lagged peers conditions each channel on all other current readings and lags 1, 2 and 6 using a regularized inverse covariance. Static peers removes history. Single-channel AR uses only that channel’s lags. Tail-scaled AR divides each AR score by its calibration channel 99th percentile. Median / MAD uses robust marginal deviations. These five detectors use the maximum absolute score. Mahalanobis uses joint distance and ranks by static conditional residuals.</p>
     <p>Replays use seeded blocks of steps, ramps, spikes and freezes. A spike lasts one reading. Other faults last 12. Signed changes range from 0.35 to 2.8 training SD across full blocks. Freezes repeat the last reading. Short logs can omit combinations. These simulations cannot establish field accuracy or physical cause.</p></details>
+  </section>
+  <section class="card panel"><h2>Highly correlated channels</h2>
+    <p class="note">This descriptive slice includes channels with absolute training correlation of at least 0.95 with a peer. ${report.correlated.map(j=>esc(d.names[j])).join(', ')||'No qualifying channels in this log.'}</p>
+    ${r.highCorrelation.total?table(['Detector','Detected','Correct first pick','Correct in top 3'],results.map(x=>[x.name,...['hits','top1','top3'].map(k=>fraction(x.highCorrelation[k],x.highCorrelation.total))])):''}
+    <p class="note">Strong correlation can make faults hard to distinguish. Each implant changes one channel. Real process shifts can move several at once.</p>
   </section>
   <section class="card panel"><h2>Equal review budget</h2>
     <p class="note">Retrospective diagnostic only. Review each method’s highest ${r.budget.count} replay scores (top 1%, rounded up). Count each implanted event once at its earliest reviewed sample. This uses the full replay ranking and does not set live thresholds.</p>
