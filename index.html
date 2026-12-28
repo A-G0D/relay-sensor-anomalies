@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data:">
+<title>Relay · Sensor investigation</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#acedd0"/><path d="M4 17h6l4-10 5 20 4-10h7" fill="none" stroke="#123a35" stroke-width="2.7" stroke-linejoin="round"/></svg>Relay</div>
+<nav><button id="investigate" class="active">Investigation</button><button id="evaluate">Evaluation</button></nav>
+<div class="spacer"></div><span class="local"><i></i> Local only</span><button class="import" id="openImport"><span aria-hidden="true">↑</span> Import CSV</button>
+</div></header>
+<div class="wrap">
+<div id="notice" role="alert" hidden></div>
+<div id="busy" role="status">Fitting normal behavior and comparing detectors…</div>
+<main hidden>
+<section class="page"><div><div class="eyebrow" id="kicker"></div><h1 id="title"></h1><div id="metadata"></div></div>
+<div class="seg"><button id="native">Original</button><button id="replay">Fault replay</button></div></section>
+<div id="investigation" class="grid">
+<aside class="card">
+<div class="asidehead"><div class="row"><h2 id="queueTitle"></h2><span id="total"></span></div>
+<input type="search" id="query" placeholder="Find channel or sample" aria-label="Find channel or sample">
+<div class="row"><select id="filter" aria-label="Review status"><option value="">All reviews</option><option>Unreviewed</option><option>Reviewed</option></select>
+<select id="sort" aria-label="Sort list"><option value="peak">Peak score</option><option value="time">Earliest</option></select></div></div>
+<div id="queue"></div>
+</aside>
+<div id="detail"></div></div>
+<section id="evaluation" hidden></section>
+<footer><span>Relay &nbsp; / &nbsp; Sensor investigation</span><span id="credit"></span></footer>
+</main>
+</div>
+<dialog id="importer"><form method="dialog"><div class="row"><h2>Analyze a sensor log</h2><button aria-label="Close" class="close">×</button></div></form>
+<p>Choose a public or non-sensitive CSV. Relay stores the last import and your reviews in this browser. No network requests.</p>
+<pre>sample,Flow,Pressure,Load
+1,13.2,2.45,71
+2,13.7,2.47,73</pre>
+<p>Use an increasing integer <b>sample</b> or a UTC <b>time</b> like 2025-01-01T00:00:00Z. Include 2–16 numeric channels and 500–50,000 ordered rows under 8 MiB. Plain comma-separated fields only. Resolve missing values first.</p>
+<p>The first 55% should represent normal operation. The next 20% calibrate alerts. Relay evaluates the final 25% with and without simulated faults. The bundled log keeps its annual splits.</p>
+<input type="file" id="file" accept=".csv,text/csv" aria-label="Choose CSV">
+<div id="problem" role="alert"></div>
+<div class="actions"><button id="example">Example CSV ↓</button><button id="restore">Use turbine data</button><button id="load" class="primary">Analyze</button></div>
+</dialog>
+<script type="text/plain" id="data">/*DATA*/</script>
+<script type="text/plain" id="worker">/*WORKER*/</script>
+<script>
+'use strict'
+/*CODE*/
+</script>
+</body></html>

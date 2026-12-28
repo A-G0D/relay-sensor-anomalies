@@ -97,7 +97,12 @@ export function train(d) {
     const ix=lags.map((_,h)=>h*p+j)
     return precision(ix.map(i=>ix.map(k=>cov[i][k])))[0]
   })
-  return {center,sd,med,mad,dynamic,stat,ar,count}
+  const correlation=vector(p,j=>vector(p,k=>{
+    let xy=0
+    for(const r of z) xy+=r[j]*r[k]
+    return xy/z.length
+  }))
+  return {center,sd,med,mad,dynamic,stat,ar,count,correlation}
 }
 
 export const methods=['Lagged peers','Single-channel AR','Median / MAD','Static peers','Mahalanobis']
